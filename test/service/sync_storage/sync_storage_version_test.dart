@@ -74,6 +74,15 @@ void main() {
         ),
         SyncStoragePortAction.tryNext,
       );
+      expect(
+        SyncStoragePortPolicy.resolvePortAction(
+          healthOk: true,
+          runningTestRunId: 'b',
+          myTestRunId: 'a',
+          allowForeignAttach: true,
+        ),
+        SyncStoragePortAction.attach,
+      );
     });
   });
 }

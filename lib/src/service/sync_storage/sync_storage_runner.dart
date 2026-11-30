@@ -25,6 +25,10 @@ class SyncStorageRunner {
   final String projectId;
   final String privateToken;
 
+  /// When true (adapterMode=2), attach to a healthy SS even if `/health.testRunId`
+  /// differs — Mode 2 creates a fresh testRunId per isolate/file.
+  final bool allowForeignAttach;
+
   final Logger _logger = getLogger();
   late SyncStorageClient _client;
 
@@ -50,6 +54,7 @@ class SyncStorageRunner {
     required this.baseUrl,
     required this.projectId,
     required this.privateToken,
+    this.allowForeignAttach = false,
   })  : preferredPort =
             '${SyncStoragePortPolicy.parsePreferredPort(port)}',
         port = '${SyncStoragePortPolicy.parsePreferredPort(port)}',
@@ -78,6 +83,7 @@ class SyncStorageRunner {
           healthOk: healthOk,
           runningTestRunId: runningId,
           myTestRunId: testRunId,
+          allowForeignAttach: allowForeignAttach,
         );
 
         if (action == SyncStoragePortAction.tryNext) {
@@ -94,7 +100,14 @@ class SyncStorageRunner {
         }
 
         if (action == SyncStoragePortAction.attach) {
-          if (runningId == null) {
+          if (runningId != null &&
+              runningId.isNotEmpty &&
+              runningId != testRunId) {
+            _logger.w(
+              'Attaching to sync-storage on port $port with foreign '
+              'testRunId=$runningId (mine=$testRunId)',
+            );
+          } else if (runningId == null) {
             _logger.w(
               'Existing sync-storage on port $port does not report testRunId in /health; '
               'compatibility cannot be verified. Current testRunId: $testRunId',
@@ -185,9 +198,11 @@ class SyncStorageRunner {
   }
 
   /// Master waits for Work X; then destroys owned child. Call once from suite teardown.
+  /// External/CI-started SS: stop keep-alive only — CI owns `/wait-completion`.
   Future<void> completeProcessingAsync() async {
     _stopKeepAlive();
-    if (!_isRunning || !_isMaster) {
+    if (!_isRunning) return;
+    if (_isExternal || !_isMaster) {
       _isRunning = false;
       return;
     }
