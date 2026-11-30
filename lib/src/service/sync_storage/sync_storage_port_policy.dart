@@ -10,12 +10,15 @@ class SyncStoragePortPolicy {
     required bool healthOk,
     String? runningTestRunId,
     required String myTestRunId,
+    bool allowForeignAttach = false,
   }) {
     if (!healthOk) return SyncStoragePortAction.startNew;
     if (runningTestRunId == null || runningTestRunId.isEmpty) {
       return SyncStoragePortAction.attach;
     }
     if (runningTestRunId == myTestRunId) return SyncStoragePortAction.attach;
+    // Mode 2: each isolate creates its own testRunId; CI reuses one SS process.
+    if (allowForeignAttach) return SyncStoragePortAction.attach;
     return SyncStoragePortAction.tryNext;
   }
 
