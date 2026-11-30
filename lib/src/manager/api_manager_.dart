@@ -333,6 +333,8 @@ class ApiManager implements IApiManager {
           baseUrl: url,
           projectId: projectId,
           privateToken: token,
+          // Mode 2: new testRunId per isolate; reuse healthy CI SS like before.
+          allowForeignAttach: config.adapterMode == 2,
         );
 
         final started = await runner.start();
@@ -359,7 +361,15 @@ class ApiManager implements IApiManager {
   Future<void> onBlockCompletedAsync(final ConfigModel config) async {
     final runner = _syncStorageRunner;
     if (runner == null || !runner.isRunning) return;
+    // completed → stop keep-alive only; Work X wait is completeSyncStorageAsync.
     await runner.setWorkerStatusAsync('completed');
+  }
+
+  @override
+  Future<void> completeSyncStorageAsync() async {
+    final runner = _syncStorageRunner;
+    if (runner == null) return;
+    await runner.completeProcessingAsync();
   }
 
   // ---------------------------------------------------------------------------

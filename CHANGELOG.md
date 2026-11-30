@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.  
 The format is based on Keep a Changelog and this project adheres to Semantic Versioning.
 
+## [5.1.4-TMS-6.0] - 2026-11-30
+
+### Changed
+
+* sync-storage 0.4.x (`v0.4.3-tms-6.0` floor + resolve-latest): port bump on foreign `testRunId`, keep-alive every 25s, suite `tearDownAll` → wait-completion.
+* Mode 2: attach to healthy CI sync-storage even with foreign `testRunId`; no per-isolate wait-completion.
+
 ## [5.1.3-TMS-6.0] - 2026-11-17
 
 ### Changed

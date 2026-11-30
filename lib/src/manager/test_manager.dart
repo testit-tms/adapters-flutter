@@ -24,18 +24,29 @@ final ApiManager _apiManager = ApiManager();
 
 bool _isWarningsLogged = false;
 bool _batchImportConfigured = false;
+bool _syncStorageTeardownConfigured = false;
 
 /// Call at the start of [main] when using importRealtime=false.
 /// Registers a root tearDownAll that flushes remaining results and notifies Sync Storage.
 void tmsConfigureBatchImport() {
   if (_batchImportConfigured) return;
   _batchImportConfigured = true;
+  _registerSyncStorageTeardownAtDeclaration();
 
   tearDownAll(() async {
     final config = await createConfigOnceAsync();
     if ((config.testIt ?? true) && !(config.importRealtime ?? true)) {
       await _apiManager.flushPendingResultsAsync(config);
     }
+  });
+}
+
+/// Registers suite-end wait-completion for Sync Storage (owned child).
+void _registerSyncStorageTeardownAtDeclaration() {
+  if (_syncStorageTeardownConfigured) return;
+  _syncStorageTeardownConfigured = true;
+  tearDownAll(() async {
+    await _apiManager.completeSyncStorageAsync();
   });
 }
 
@@ -77,6 +88,7 @@ void tmsTest(final String description, final dynamic Function() body,
         final String? workItemId,
         final Set<String>? workItemsIds}) {
   _registerBatchFlushHookAtDeclaration();
+  _registerSyncStorageTeardownAtDeclaration();
   test(
         description,
         onPlatform: onPlatform,
@@ -112,6 +124,7 @@ void tmsTestWidgets(
         final String? workItemId,
         final Set<String>? workItemsIds}) {
   _registerBatchFlushHookAtDeclaration();
+  _registerSyncStorageTeardownAtDeclaration();
   testWidgets(
         description,
         semanticsEnabled: semanticsEnabled,
