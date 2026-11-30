@@ -148,4 +148,12 @@ class MockIApiManager extends _i1.Mock implements _i2.IApiManager {
             returnValueForMissingStub: _i3.Future<void>.value(),
           )
           as _i3.Future<void>);
+
+  @override
+  _i3.Future<void> completeSyncStorageAsync() => (super.noSuchMethod(
+            Invocation.method(#completeSyncStorageAsync, []),
+            returnValue: _i3.Future<void>.value(),
+            returnValueForMissingStub: _i3.Future<void>.value(),
+          )
+          as _i3.Future<void>);
 }
