@@ -40,4 +40,7 @@ abstract class IApiManager {
   /// Signals that this worker has finished a test/block.
   /// Sends "completed" status to Sync Storage when available.
   Future<void> onBlockCompletedAsync(ConfigModel config);
+
+  /// Suite teardown: wait for Work X, then destroy owned sync-storage child.
+  Future<void> completeSyncStorageAsync();
 }

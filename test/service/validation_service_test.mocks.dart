@@ -78,6 +78,22 @@ class MockIApiManager extends _i1.Mock implements _i2.IApiManager {
           as _i3.Future<void>);
 
   @override
+  _i3.Future<void> flushPendingResultsAsync(
+    _i4.ConfigModel? config, {
+    bool? notifySyncStorage = true,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(
+              #flushPendingResultsAsync,
+              [config],
+              {#notifySyncStorage: notifySyncStorage},
+            ),
+            returnValue: _i3.Future<void>.value(),
+            returnValueForMissingStub: _i3.Future<void>.value(),
+          )
+          as _i3.Future<void>);
+
+  @override
   _i3.Future<void> tryCompleteTestRunAsync(_i4.ConfigModel? config) =>
       (super.noSuchMethod(
             Invocation.method(#tryCompleteTestRunAsync, [config]),
@@ -101,6 +117,41 @@ class MockIApiManager extends _i1.Mock implements _i2.IApiManager {
   _i3.Future<void> tryCreateTestRunOnceAsync(_i4.ConfigModel? config) =>
       (super.noSuchMethod(
             Invocation.method(#tryCreateTestRunOnceAsync, [config]),
+            returnValue: _i3.Future<void>.value(),
+            returnValueForMissingStub: _i3.Future<void>.value(),
+          )
+          as _i3.Future<void>);
+
+  @override
+  _i3.Future<void> initSyncStorageAsync(_i4.ConfigModel? config) =>
+      (super.noSuchMethod(
+            Invocation.method(#initSyncStorageAsync, [config]),
+            returnValue: _i3.Future<void>.value(),
+            returnValueForMissingStub: _i3.Future<void>.value(),
+          )
+          as _i3.Future<void>);
+
+  @override
+  _i3.Future<void> onRunningStartedAsync(_i4.ConfigModel? config) =>
+      (super.noSuchMethod(
+            Invocation.method(#onRunningStartedAsync, [config]),
+            returnValue: _i3.Future<void>.value(),
+            returnValueForMissingStub: _i3.Future<void>.value(),
+          )
+          as _i3.Future<void>);
+
+  @override
+  _i3.Future<void> onBlockCompletedAsync(_i4.ConfigModel? config) =>
+      (super.noSuchMethod(
+            Invocation.method(#onBlockCompletedAsync, [config]),
+            returnValue: _i3.Future<void>.value(),
+            returnValueForMissingStub: _i3.Future<void>.value(),
+          )
+          as _i3.Future<void>);
+
+  @override
+  _i3.Future<void> completeSyncStorageAsync() => (super.noSuchMethod(
+            Invocation.method(#completeSyncStorageAsync, []),
             returnValue: _i3.Future<void>.value(),
             returnValueForMissingStub: _i3.Future<void>.value(),
           )
