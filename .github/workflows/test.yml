@@ -81,7 +81,7 @@ jobs:
 
       - name: Test
         run: |
-          export SYNC_STORAGE_VERSION=$(grep -o "_version = '[^']*'" lib/src/service/sync_storage/sync_storage_runner.dart | cut -d"'" -f2)
+          export SYNC_STORAGE_VERSION=$(grep -o "versionFloor = '[^']*'" lib/src/service/sync_storage/sync_storage_runner.dart | cut -d"'" -f2)
 
           mkdir -p .caches
           wget -O .caches/syncstorage-linux-amd64 \
@@ -142,7 +142,14 @@ jobs:
       - name: Test Adapter Mode 2
         run: |
           export TMS_ADAPTER_MODE=2
-          
+
+          # Prior wait-completion may exit SS; Mode 2 attaches to a live process.
+          if ! curl -sf http://127.0.0.1:49152/health >/dev/null; then
+            nohup .caches/syncstorage-linux-amd64 --testRunId ${{ env.TMS_TEST_RUN_ID }} --port 49152 \
+              --baseURL ${{ env.TMS_URL }} --privateToken ${{ env.TMS_PRIVATE_TOKEN }} >> service.log 2>&1 &
+            sleep 1
+          fi
+
           flutter test ./example/test/ --dart-define=tmsIsDebug=true || true
 
           curl -v http://127.0.0.1:49152/wait-completion --max-time 100 || true

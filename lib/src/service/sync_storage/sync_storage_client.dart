@@ -1,36 +1,44 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:logger/logger.dart';
 import 'package:testit_adapter_flutter/src/converter/test_result_converter.dart';
 import 'package:testit_adapter_flutter/src/manager/log_manager.dart';
 import 'package:testit_adapter_flutter/src/service/sync_storage/openapi/api.dart'
     as api;
 
-/// Simple HTTP client for communicating with the Sync Storage service.
-///
-/// Implements the Sync Storage API endpoints described in the interaction spec:
-/// - GET  /health                    — health check
-/// - POST /register                  — register a worker, returns master flag
-/// - POST /in_progress_test_result   — send an in-progress test result
-/// - POST /set_worker_status         — update worker status
+/// HTTP client for Sync Storage (generated OpenAPI + a few raw 0.4.x calls).
 class SyncStorageClient {
-  final api.ApiClient _apiClient;
-  late final api.HealthApi _healthApi;
-  late final api.WorkersApi _workersApi;
-  late final api.TestResultsApi _testResultsApi;
+  api.ApiClient _apiClient;
+  late api.HealthApi _healthApi;
+  late api.WorkersApi _workersApi;
+  late api.TestResultsApi _testResultsApi;
+  late api.CompletionApi _completionApi;
+  String _baseUrl;
   final Logger _logger = getLogger();
 
   SyncStorageClient(String baseUrl)
-      : _apiClient =
-            api.ApiClient(basePath: baseUrl.replaceAll(RegExp(r'/$'), '')) {
+      : _baseUrl = baseUrl.replaceAll(RegExp(r'/$'), ''),
+        _apiClient = api.ApiClient(
+          basePath: baseUrl.replaceAll(RegExp(r'/$'), ''),
+        ) {
+    _bindApis();
+  }
+
+  void rebind(String baseUrl) {
+    _baseUrl = baseUrl.replaceAll(RegExp(r'/$'), '');
+    _apiClient.client.close();
+    _apiClient = api.ApiClient(basePath: _baseUrl);
+    _bindApis();
+  }
+
+  void _bindApis() {
     _healthApi = api.HealthApi(_apiClient);
     _workersApi = api.WorkersApi(_apiClient);
     _testResultsApi = api.TestResultsApi(_apiClient);
+    _completionApi = api.CompletionApi(_apiClient);
   }
 
-  // ---------------------------------------------------------------------------
-  // Health
-  // ---------------------------------------------------------------------------
-
-  /// Returns true if the Sync Storage service responds with HTTP 200.
   Future<bool> isHealthyAsync() async {
     try {
       final response = await _healthApi
@@ -42,14 +50,28 @@ class SyncStorageClient {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Workers
-  // ---------------------------------------------------------------------------
+  /// Raw `/health` may include `testRunId` (0.4.x); generated model may omit it.
+  Future<String?> fetchHealthTestRunIdAsync() async {
+    final client = HttpClient();
+    try {
+      final request = await client.getUrl(Uri.parse('$_baseUrl/health'));
+      final response =
+          await request.close().timeout(const Duration(seconds: 1));
+      final body = await response.transform(utf8.decoder).join();
+      if (response.statusCode != 200) return null;
+      final json = jsonDecode(body);
+      if (json is Map && json['testRunId'] is String) {
+        final id = json['testRunId'] as String;
+        return id.isEmpty ? null : id;
+      }
+      return null;
+    } catch (_) {
+      return null;
+    } finally {
+      client.close();
+    }
+  }
 
-  /// Registers this worker with the Sync Storage service.
-  ///
-  /// Returns a [RegisterResponse] indicating whether this worker is the master,
-  /// or null on failure.
   Future<RegisterResponse?> registerAsync({
     required String pid,
     required String testRunId,
@@ -58,7 +80,14 @@ class SyncStorageClient {
   }) async {
     try {
       final resp = await _workersApi
-          .registerPost(api.RegisterRequest(pid: pid, testRunId: testRunId, baseUrl: baseUrl, privateToken: privateToken))
+          .registerPost(
+            api.RegisterRequest(
+              pid: pid,
+              testRunId: testRunId,
+              baseUrl: baseUrl,
+              privateToken: privateToken,
+            ),
+          )
           .timeout(const Duration(seconds: 10));
 
       return RegisterResponse(isMaster: resp?.isMaster == true);
@@ -68,7 +97,6 @@ class SyncStorageClient {
     }
   }
 
-  /// Updates the status of a worker.
   Future<void> setWorkerStatusAsync({
     required String pid,
     required String testRunId,
@@ -89,13 +117,6 @@ class SyncStorageClient {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Test results
-  // ---------------------------------------------------------------------------
-
-  /// Sends an in-progress test result to Sync Storage.
-  ///
-  /// Returns true if the request was accepted (2xx), false otherwise.
   Future<bool> sendInProgressTestResultAsync({
     required String testRunId,
     required String projectId,
@@ -106,9 +127,9 @@ class SyncStorageClient {
     try {
       final type = mapToStatusType(statusCode).toString();
       _logger.d(
-        'sendInProgressTestResultAsync projectId=${projectId} type=${type} status=${statusCode}',
+        'sendInProgressTestResultAsync projectId=$projectId type=$type status=$statusCode',
       );
-      
+
       final response = await _testResultsApi
           .inProgressTestResultPostWithHttpInfo(
             testRunId,
@@ -135,12 +156,52 @@ class SyncStorageClient {
     }
   }
 
+  /// POST `/keep_alive` — quiet generic 404; WARN only on "Worker not found".
+  Future<void> sendKeepAliveAsync({
+    required String pid,
+    required String testRunId,
+  }) async {
+    final client = HttpClient();
+    try {
+      final request = await client.postUrl(Uri.parse('$_baseUrl/keep_alive'));
+      request.headers.contentType = ContentType.json;
+      request.add(utf8.encode(jsonEncode({'pid': pid, 'testRunId': testRunId})));
+      final response =
+          await request.close().timeout(const Duration(seconds: 5));
+      final body = await response.transform(utf8.decoder).join();
+      if (response.statusCode == 404) {
+        if (body.contains('Worker not found')) {
+          _logger.w('keep_alive: worker not found (pid=$pid)');
+        }
+      }
+    } catch (e) {
+      _logger.d('keep_alive failed for pid=$pid: $e');
+    } finally {
+      client.close();
+    }
+  }
+
+  Future<bool> waitCompletionAsync(String testRunId) async {
+    try {
+      await _completionApi
+          .waitCompletionGet(testRunId)
+          .timeout(const Duration(seconds: 120));
+      return true;
+    } catch (_) {
+      try {
+        await _completionApi
+            .forceCompletionGet(testRunId)
+            .timeout(const Duration(seconds: 30));
+        return true;
+      } catch (e) {
+        _logger.w('SyncStorage completion failed: $e');
+        return false;
+      }
+    }
+  }
+
   void close() => _apiClient.client.close();
 }
-
-// ---------------------------------------------------------------------------
-// Response models
-// ---------------------------------------------------------------------------
 
 class RegisterResponse {
   final bool isMaster;
