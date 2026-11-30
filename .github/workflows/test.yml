@@ -143,6 +143,13 @@ jobs:
         run: |
           export TMS_ADAPTER_MODE=2
 
+          # Prior wait-completion may exit SS; Mode 2 attaches to a live process.
+          if ! curl -sf http://127.0.0.1:49152/health >/dev/null; then
+            nohup .caches/syncstorage-linux-amd64 --testRunId ${{ env.TMS_TEST_RUN_ID }} --port 49152 \
+              --baseURL ${{ env.TMS_URL }} --privateToken ${{ env.TMS_PRIVATE_TOKEN }} >> service.log 2>&1 &
+            sleep 1
+          fi
+
           flutter test ./example/test/ --dart-define=tmsIsDebug=true || true
 
           curl -v http://127.0.0.1:49152/wait-completion --max-time 100 || true
