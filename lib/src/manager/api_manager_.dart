@@ -315,6 +315,15 @@ class ApiManager implements IApiManager {
       if (_syncStorageInitialized) return;
       _syncStorageInitialized = true;
 
+      // Mode 2 creates a fresh testRunId per Dart isolate/file. Attaching to a
+      // CI sync-storage (foreign testRunId) or port-bumping owned instances
+      // makes tearDownAll wait-completion finish a partial run; Validate Again
+      // (TMS_TEST_RUN_ID=skip → latest Completed) then fails. Use direct API.
+      if (config.adapterMode == 2) {
+        _logger.i('SyncStorage skipped for adapterMode=2');
+        return;
+      }
+
       final testRunId = config.testRunId;
       final url = config.url;
       final projectId = config.projectId;
