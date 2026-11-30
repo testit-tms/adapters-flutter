@@ -139,6 +139,22 @@ class SyncStorageRunner {
         }
 
         await _cleanupFailedSpawn();
+
+        // Health flake / bind race: port already has foreign SS — Mode 2 attaches.
+        if (allowForeignAttach && await _client.isHealthyAsync()) {
+          final foreignId = await _client.fetchHealthTestRunIdAsync();
+          _logger.w(
+            'Start race on port $candidate (health.testRunId=${foreignId ?? '?'}); '
+            'attaching (allowForeignAttach)',
+          );
+          _isExternal = true;
+          if (await _tryRegister()) {
+            _isRunning = true;
+            return true;
+          }
+          _isExternal = false;
+        }
+
         _logger.i('Could not start sync-storage on port $candidate; trying next');
       }
 
@@ -198,12 +214,16 @@ class SyncStorageRunner {
   }
 
   /// Master waits for Work X; then destroys owned child. Call once from suite teardown.
-  /// External/CI-started SS: stop keep-alive only — CI owns `/wait-completion`.
+  /// External/CI SS and Mode 2 (`allowForeignAttach`): no wait — CI curl owns it;
+  /// Mode 2 must not complete a per-isolate partial test run via wait-completion.
   Future<void> completeProcessingAsync() async {
     _stopKeepAlive();
     if (!_isRunning) return;
-    if (_isExternal || !_isMaster) {
+    if (_isExternal || allowForeignAttach || !_isMaster) {
       _isRunning = false;
+      if (!_isExternal && allowForeignAttach) {
+        await _destroyOwnedProcess();
+      }
       return;
     }
     await _client.waitCompletionAsync(testRunId);
