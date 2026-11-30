@@ -142,10 +142,12 @@ jobs:
       - name: Test Adapter Mode 2
         run: |
           export TMS_ADAPTER_MODE=2
-          
-          flutter test ./example/test/ --dart-define=tmsIsDebug=true || true
 
-          curl -v http://127.0.0.1:49152/wait-completion --max-time 100 || true
+          # Mode 2 skips SyncStorage in-adapter; stop leftover CI/owned SS.
+          pkill -f 'syncstorage' || true
+          sleep 1
+
+          flutter test ./example/test/ --dart-define=tmsIsDebug=true || true
 
       - name: Validate Again
         run: |
