@@ -82,7 +82,7 @@ api.AutoTestCreateApiModel toAutoTestCreateApiModel(
       classname: testResult.classname,
       description: testResult.description,
       externalId: testResult.externalId!,
-      externalKey: null,
+      externalKey: testResult.methodName,
       isFlaky: null,
       layer: _toLayerApiModel(testResult.layer),
       labels: testResult.labels
@@ -132,7 +132,7 @@ api.AutoTestUpdateApiModel toAutoTestUpdateApiModel(
       classname: testResult.classname,
       description: testResult.description,
       externalId: testResult.externalId!,
-      externalKey: null,
+      externalKey: testResult.methodName,
       isFlaky: null,
       resetLayer: false,
       layer: _toLayerApiModel(testResult.layer),

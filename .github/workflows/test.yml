@@ -17,6 +17,7 @@ env:
   GITHUB_PAT: ${{ secrets.SERVICE_ACCOUNT_TOKEN }}
   PYTHON_VERSION: 3.12
   TEMP_FILE: tmp/output.txt
+  FILTER_FILE: tmp/filter.txt
   TMS_ADAPTER_MODE: 1
   TMS_CERT_VALIDATION: false
   TMS_PRIVATE_TOKEN: ${{ secrets.TESTIT_PRIVATE_TOKEN }}
@@ -24,8 +25,25 @@ env:
   TMS_OVERWRITE_EXPECTED: false
 
 jobs:
+  check-label:
+    runs-on: ubuntu-latest
+    outputs:
+      should_run: ${{ steps.check.outputs.should_run }}
+    steps:
+      - name: Check run-e2e label or workflow_dispatch
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || \
+             [ "${{ contains(github.event.pull_request.labels.*.name, 'run-e2e') }}" = "true" ]; then
+            echo "should_run=true" >> $GITHUB_OUTPUT
+          else
+            echo "should_run=false" >> $GITHUB_OUTPUT
+          fi
+
   test:
     name: ${{ matrix.project_name }}
+    needs: check-label
+    if: needs.check-label.outputs.should_run == 'true'
     runs-on: ubuntu-latest
 
     strategy:
@@ -35,11 +53,13 @@ jobs:
           - configuration_id: FLUTTER_CONFIGURATION_ID
             project_id: FLUTTER_PROJECT_ID
             project_name: flutter
+            filter_framework: flutter
 
     env:
       TMS_CONFIGURATION_ID: ${{ secrets[matrix.configuration_id] }}
       TMS_PROJECT_ID: ${{ secrets[matrix.project_id] }}
       TMS_TEST_RUN_NAME: ${{ matrix.project_name }} TestRun
+      SUBSET_IDS_FILE: api-validator-dotnet/ci/mode0/${{ matrix.project_name }}/external-ids.txt
 
     steps:
       - name: Checkout adapters-flutter
@@ -50,7 +70,16 @@ jobs:
         with:
           repository: testit-tms/api-validator-dotnet
           token: ${{ env.GITHUB_PAT }}
+          ref: feat/TMS-38946   # temporary; drop after merge to main
           path: api-validator-dotnet
+
+      - name: Checkout testit-cli
+        uses: actions/checkout@v6
+        with:
+          repository: testit-tms/testit-cli
+          token: ${{ env.GITHUB_PAT }}
+          ref: fix/autotests-filter-project-scope   # temporary; drop after merge/PyPI
+          path: testit-cli
 
       - name: Setup flutter
         uses: subosito/flutter-action@v2
@@ -71,15 +100,22 @@ jobs:
       - name: Setup environment
         run: |
           dotnet build --configuration Debug --property WarningLevel=0 api-validator-dotnet
-          pip install testit-cli
+          pip install ./testit-cli
 
-      - name: Create TestRun
+      # --- create: empty AT library, then first full upload ---
+      - name: Clear Project AutoTests
+        env:
+          TMS_TEST_RUN_ID: skip
+        run: |
+          dotnet test --configuration Debug --no-build --filter "FullyQualifiedName~ClearProjectAutoTests" --logger:"console;verbosity=detailed" api-validator-dotnet
+
+      - name: Create TestRun (create)
         run: |
           testit testrun create --token ${{ env.TMS_PRIVATE_TOKEN }} --output ${{ env.TEMP_FILE }}
           echo "TMS_TEST_RUN_ID=$(<${{ env.TEMP_FILE }})" >> $GITHUB_ENV
           echo ${{ env.TMS_TEST_RUN_ID }}
 
-      - name: Test
+      - name: Test (create)
         run: |
           export SYNC_STORAGE_VERSION=$(grep -o "versionFloor = '[^']*'" lib/src/service/sync_storage/sync_storage_runner.dart | cut -d"'" -f2)
 
@@ -88,58 +124,53 @@ jobs:
           "https://github.com/testit-tms/sync-storage-public/releases/download/${SYNC_STORAGE_VERSION}/syncstorage-${SYNC_STORAGE_VERSION}-linux_amd64"
           chmod +x .caches/syncstorage-linux-amd64
           nohup .caches/syncstorage-linux-amd64 --testRunId ${{ env.TMS_TEST_RUN_ID }} --port 49152 \
-          --baseURL ${{ env.TMS_URL }} --privateToken ${{ env.TMS_PRIVATE_TOKEN }}  > service.log 2>&1 & 
-          
+          --baseURL ${{ env.TMS_URL }} --privateToken ${{ env.TMS_PRIVATE_TOKEN }}  > service.log 2>&1 &
+
           sleep 1
-          
+
           curl -v http://127.0.0.1:49152/health || true
 
           flutter test ./example/test/ --dart-define=tmsIsDebug=true || true
 
           sleep 1
-          
+
           curl -v http://127.0.0.1:49152/wait-completion?testRunId=${{ env.TMS_TEST_RUN_ID }} --max-time 100 || true
-          
+
           cat service.log
 
-      - name: Validate
+      - name: Validate (create)
         run: |
-          dotnet test --configuration Debug --no-build --logger:"console;verbosity=detailed" api-validator-dotnet
+          dotnet test --configuration Debug --no-build --filter "FullyQualifiedName!~ClearProjectAutoTests" --logger:"console;verbosity=detailed" api-validator-dotnet
 
-      - name: Create TestRun
+      # --- update: subsequent uploads against existing AT library ---
+      - name: Create TestRun (update)
         run: |
           testit testrun create --token ${{ env.TMS_PRIVATE_TOKEN }} --output ${{ env.TEMP_FILE }}
           echo "TMS_TEST_RUN_ID=$(<${{ env.TEMP_FILE }})" >> $GITHUB_ENV
           echo ${{ env.TMS_TEST_RUN_ID }}
 
-
-      - name: Test importRealtime false
+      - name: Test (update)
         run: |
           export TMS_IMPORT_REALTIME=false
 
           pkill -f '.caches/syncstorage-linux-amd64' || true
           sleep 1
           nohup .caches/syncstorage-linux-amd64 --testRunId ${{ env.TMS_TEST_RUN_ID }} --port 49152 \
-          --baseURL ${{ env.TMS_URL }} --privateToken ${{ env.TMS_PRIVATE_TOKEN }}  > service.log 2>&1 & 
-          
+          --baseURL ${{ env.TMS_URL }} --privateToken ${{ env.TMS_PRIVATE_TOKEN }}  > service.log 2>&1 &
+
           sleep 1
-          
+
           curl -v http://127.0.0.1:49152/health || true
 
           flutter test ./example/test/ --dart-define=tmsIsDebug=true || true
 
           sleep 1
-          
+
           curl -v http://127.0.0.1:49152/wait-completion?testRunId=${{ env.TMS_TEST_RUN_ID }} --max-time 100 || true
-          
+
           cat service.log
 
-      - name: Validate importRealtime false
-        run: |
-          dotnet test --configuration Debug --no-build --logger:"console;verbosity=detailed" api-validator-dotnet
-
-
-      - name: Test Adapter Mode 2
+      - name: Test Adapter Mode 2 (update)
         run: |
           export TMS_ADAPTER_MODE=2
 
@@ -154,7 +185,93 @@ jobs:
 
           curl -v http://127.0.0.1:49152/wait-completion --max-time 100 || true
 
-      - name: Validate Again
+      - name: Validate Again (update)
         run: |
           export TMS_TEST_RUN_ID=skip
-          dotnet test --configuration Debug --no-build --logger:"console;verbosity=detailed" api-validator-dotnet
+          dotnet test --configuration Debug --no-build --filter "FullyQualifiedName!~ClearProjectAutoTests" --logger:"console;verbosity=detailed" api-validator-dotnet
+
+      # --- Mode 0: full suite, adapter filters by filled test run ---
+      - name: Create filled TestRun Mode 0 (update)
+        run: |
+          pip install ./testit-cli
+          mkdir -p tmp
+          testit testrun create launch \
+            --url "${{ env.TMS_URL }}" \
+            --token "${{ env.TMS_PRIVATE_TOKEN }}" \
+            --project-id "${{ env.TMS_PROJECT_ID }}" \
+            --configuration-id "${{ env.TMS_CONFIGURATION_ID }}" \
+            --autotest-external-ids-file "${GITHUB_WORKSPACE}/${{ env.SUBSET_IDS_FILE }}" \
+            --testrun-name "${{ matrix.project_name }} Mode0" \
+            --output "${{ env.TEMP_FILE }}"
+          echo "TMS_TEST_RUN_ID=$(<${{ env.TEMP_FILE }})" >> $GITHUB_ENV
+
+      - name: Test Adapter Mode 0 (update)
+        run: |
+          export TMS_ADAPTER_MODE=0
+
+          pkill -f '.caches/syncstorage-linux-amd64' || true
+          sleep 1
+          nohup .caches/syncstorage-linux-amd64 --testRunId ${{ env.TMS_TEST_RUN_ID }} --port 49152 \
+          --baseURL ${{ env.TMS_URL }} --privateToken ${{ env.TMS_PRIVATE_TOKEN }}  > service.log 2>&1 &
+
+          sleep 1
+          curl -v http://127.0.0.1:49152/health || true
+
+          # Full suite — adapter keeps only tests present in the filled run
+          flutter test ./example/test/ --dart-define=tmsIsDebug=true || true
+
+          sleep 1
+          curl -v http://127.0.0.1:49152/wait-completion?testRunId=${{ env.TMS_TEST_RUN_ID }} --max-time 100 || true
+          cat service.log
+
+      - name: Validate Mode 0 (update)
+        run: |
+          export TMS_EXPECTED_EXTERNAL_IDS_FILE="${GITHUB_WORKSPACE}/${{ env.SUBSET_IDS_FILE }}"
+          dotnet test --configuration Debug --no-build --filter "FullyQualifiedName!~ClearProjectAutoTests" --logger:"console;verbosity=detailed" api-validator-dotnet
+
+      # --- autotests_filter + mode 1: framework runs only subset ---
+      - name: Create filled TestRun Filter (update)
+        run: |
+          pip install ./testit-cli
+          mkdir -p tmp
+          testit testrun create launch \
+            --url "${{ env.TMS_URL }}" \
+            --token "${{ env.TMS_PRIVATE_TOKEN }}" \
+            --project-id "${{ env.TMS_PROJECT_ID }}" \
+            --configuration-id "${{ env.TMS_CONFIGURATION_ID }}" \
+            --autotest-external-ids-file "${GITHUB_WORKSPACE}/${{ env.SUBSET_IDS_FILE }}" \
+            --testrun-name "${{ matrix.project_name }} Filter" \
+            --output "${{ env.TEMP_FILE }}"
+          echo "TMS_TEST_RUN_ID=$(<${{ env.TEMP_FILE }})" >> $GITHUB_ENV
+          testit autotests_filter \
+            --url "${{ env.TMS_URL }}" \
+            --token "${{ env.TMS_PRIVATE_TOKEN }}" \
+            --configuration-id "${{ env.TMS_CONFIGURATION_ID }}" \
+            --testrun-id "$(<${{ env.TEMP_FILE }})" \
+            --framework "${{ matrix.filter_framework }}" \
+            --output "${{ env.FILTER_FILE }}"
+          echo "Filter file:" && cat "${{ env.FILTER_FILE }}"
+
+      - name: Test with autotests_filter (update)
+        run: |
+          export TMS_ADAPTER_MODE=1
+
+          pkill -f '.caches/syncstorage-linux-amd64' || true
+          sleep 1
+          nohup .caches/syncstorage-linux-amd64 --testRunId ${{ env.TMS_TEST_RUN_ID }} --port 49152 \
+          --baseURL ${{ env.TMS_URL }} --privateToken ${{ env.TMS_PRIVATE_TOKEN }}  > service.log 2>&1 &
+
+          sleep 1
+          curl -v http://127.0.0.1:49152/health || true
+
+          FILTER="$(cat ${{ env.FILTER_FILE }})"
+          flutter test ./example/test/ --name "$FILTER" --dart-define=tmsIsDebug=true || true
+
+          sleep 1
+          curl -v http://127.0.0.1:49152/wait-completion?testRunId=${{ env.TMS_TEST_RUN_ID }} --max-time 100 || true
+          cat service.log
+
+      - name: Validate Filter (update)
+        run: |
+          export TMS_EXPECTED_EXTERNAL_IDS_FILE="${GITHUB_WORKSPACE}/${{ env.SUBSET_IDS_FILE }}"
+          dotnet test --configuration Debug --no-build --filter "FullyQualifiedName!~ClearProjectAutoTests" --logger:"console;verbosity=detailed" api-validator-dotnet
