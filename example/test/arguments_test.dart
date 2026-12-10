@@ -50,11 +50,11 @@ void main() {
         expect(0, 1);
       });
 
-      tmsTest('with workItemsIds - success', workItemsIds: {'3083'}, () {
+      tmsTest('with workItemsIds - success', workItemsIds: {'3083', '3084'}, () {
         return {};
       });
 
-      tmsTest('with workItemsIds - failed', workItemsIds: {'3083'}, () {
+      tmsTest('with workItemsIds - failed', workItemsIds: {'123', '321'}, () {
         expect(0, 1);
       });
 
@@ -62,7 +62,7 @@ void main() {
         return {};
       });
 
-      tmsTest('with workItemId - failed', workItemId: '3083', () {
+      tmsTest('with workItemId - failed', workItemId: '123', () {
         expect(0, 1);
       });
 
@@ -81,7 +81,7 @@ void main() {
             labels: {'label1'},
             tags: {'tag1'},
             title: 'title',
-            workItemsIds: {'3083'}, () {
+            workItemsIds: {'3083', '3084'}, () {
           return {};
         });
 
@@ -91,7 +91,7 @@ void main() {
             labels: {'label1'},
             tags: {'tag1'},
             title: 'title',
-            workItemsIds: {'3083'}, () {
+            workItemsIds: {'123', '321'}, () {
           expect(0, 1);
         });
 
@@ -111,7 +111,7 @@ void main() {
             labels: {'label1'},
             tags: {'tag1'},
             title: 'title',
-            workItemId: '3083', () {
+            workItemId: '123', () {
           expect(0, 1);
         });
       }
@@ -162,12 +162,12 @@ void main() {
         expect(0, 1);
       });
 
-      tmsTestWidgets('with workItemsIds - success', workItemsIds: {'3083'},
+      tmsTestWidgets('with workItemsIds - success', workItemsIds: {'3083', '3084'},
           (tester) async {
         return;
       });
 
-      tmsTestWidgets('with workItemsIds - failed', workItemsIds: {'3083'},
+      tmsTestWidgets('with workItemsIds - failed', workItemsIds: {'123', '321'},
           (tester) async {
         expect(0, 1);
       });
@@ -177,7 +177,7 @@ void main() {
         return;
       });
 
-      tmsTestWidgets('with workItemId - failed', workItemId: '3083',
+      tmsTestWidgets('with workItemId - failed', workItemId: '123',
           (tester) async {
         expect(0, 1);
       });
@@ -199,7 +199,7 @@ void main() {
             labels: {'label1'},
             tags: {'tag1'},
             title: 'title',
-            workItemsIds: {'3083'}, (tester) async {
+            workItemsIds: {'3083', '3084'}, (tester) async {
           return;
         });
 
@@ -209,7 +209,7 @@ void main() {
             labels: {'label1'},
             tags: {'tag1'},
             title: 'title',
-            workItemsIds: {'3083'}, (tester) async {
+            workItemsIds: {'123', '321'}, (tester) async {
           expect(0, 1);
         });
 
@@ -229,7 +229,7 @@ void main() {
             labels: {'label1'},
             tags: {'tag1'},
             title: 'title',
-            workItemId: '3083', (tester) async {
+            workItemId: '123', (tester) async {
           expect(0, 1);
         });
       }
