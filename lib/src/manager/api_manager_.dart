@@ -297,8 +297,13 @@ class ApiManager implements IApiManager {
     }
 
     if (testResult.workItemIds.isNotEmpty) {
-      await _tryUpdateWorkItemsLinkedToAutoTestAsync(
-          autoTestId, config, testResult.workItemIds);
+      try {
+        await _tryUpdateWorkItemsLinkedToAutoTestAsync(
+            autoTestId, config, testResult.workItemIds);
+      } catch (e) {
+        _logger.w(
+            'Skip linking work items for autotest ${testResult.externalId}: $e. Continuing with test result submit.');
+      }
     }
 
     await testrun_api.submitResultToTestRun(config,
