@@ -31,7 +31,7 @@ class TestRunApiResult {
   /// Test run name
   String name;
 
-  /// Project unique identifier              This property is used to link test run with project.
+  /// Project unique identifier                This property is used to link test run with project.
   String projectId;
 
   /// Test run state
@@ -52,7 +52,7 @@ class TestRunApiResult {
   /// Test run description
   String? description;
 
-  /// Test run launch source              Once launch source is specified it cannot be updated.
+  /// Test run launch source                Once launch source is specified it cannot be updated.
   String? launchSource;
 
   @override

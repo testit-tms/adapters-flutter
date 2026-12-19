@@ -15,6 +15,7 @@ class StepModel {
   StepModel({
     required this.id,
     this.workItem,
+    this.steps = const [],
     this.action,
     this.expected,
     this.testData,
@@ -26,6 +27,9 @@ class StepModel {
 
   /// Nested shared steps are allowed
   SharedStepModel? workItem;
+
+  /// Filled for auto test cases from the linked autotest
+  List<StepModel>? steps;
 
   String? action;
 
@@ -41,6 +45,7 @@ class StepModel {
   bool operator ==(Object other) => identical(this, other) || other is StepModel &&
     other.id == id &&
     other.workItem == workItem &&
+    _deepEquality.equals(other.steps, steps) &&
     other.action == action &&
     other.expected == expected &&
     other.testData == testData &&
@@ -52,6 +57,7 @@ class StepModel {
     // ignore: unnecessary_parenthesis
     (id.hashCode) +
     (workItem == null ? 0 : workItem!.hashCode) +
+    (steps == null ? 0 : steps!.hashCode) +
     (action == null ? 0 : action!.hashCode) +
     (expected == null ? 0 : expected!.hashCode) +
     (testData == null ? 0 : testData!.hashCode) +
@@ -59,7 +65,7 @@ class StepModel {
     (workItemId == null ? 0 : workItemId!.hashCode);
 
   @override
-  String toString() => 'StepModel[id=$id, workItem=$workItem, action=$action, expected=$expected, testData=$testData, comments=$comments, workItemId=$workItemId]';
+  String toString() => 'StepModel[id=$id, workItem=$workItem, steps=$steps, action=$action, expected=$expected, testData=$testData, comments=$comments, workItemId=$workItemId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -68,6 +74,11 @@ class StepModel {
       json[r'workItem'] = this.workItem;
     } else {
       json[r'workItem'] = null;
+    }
+    if (this.steps != null) {
+      json[r'steps'] = this.steps;
+    } else {
+      json[r'steps'] = null;
     }
     if (this.action != null) {
       json[r'action'] = this.action;
@@ -118,6 +129,7 @@ class StepModel {
       return StepModel(
         id: mapValueOfType<String>(json, r'id')!,
         workItem: SharedStepModel.fromJson(json[r'workItem']),
+        steps: StepModel.listFromJson(json[r'steps']),
         action: mapValueOfType<String>(json, r'action'),
         expected: mapValueOfType<String>(json, r'expected'),
         testData: mapValueOfType<String>(json, r'testData'),

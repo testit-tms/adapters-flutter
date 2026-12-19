@@ -30,7 +30,7 @@ class CustomAttributeApiResult {
   /// Unique ID of the attribute
   String id;
 
-  /// Collection of the attribute options   Available for attributes of type `options` and `multiple options` only
+  /// Collection of the attribute options      Available for attributes of type `options` and `multiple options` only
   List<CustomAttributeOptionApiResult> options;
 
   /// Type of the attribute
@@ -57,7 +57,7 @@ class CustomAttributeApiResult {
   /// Indicates if the attribute is system
   bool isSystem;
 
-  /// Collection of the attribute targets   Defines where the attribute can be used (e.g., TestCases, AutoTestCases, TestPlans)
+  /// Collection of the attribute targets      Defines where the attribute can be used (e.g., TestCases, AutoTestCases, TestPlans)
   List<String> targets;
 
   /// Optional code identifier for the attribute

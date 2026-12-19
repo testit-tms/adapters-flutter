@@ -22,7 +22,7 @@ class GlobalCustomAttributeUpdateApiModel {
   /// Name of attribute
   String name;
 
-  /// Collection of attribute options   Available for attributes of type `options` and `multiple options` only
+  /// Collection of attribute options      Available for attributes of type `options` and `multiple options` only
   List<CustomAttributeOptionUpdateApiModel>? options;
 
   /// Indicates whether the attribute is available

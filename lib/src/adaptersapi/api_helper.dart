@@ -82,6 +82,12 @@ String parameterToString(dynamic value) {
   if (value is ProjectTypeModel) {
     return ProjectTypeModelTypeTransformer().encode(value).toString();
   }
+  if (value is TestPlanStatusModel) {
+    return TestPlanStatusModelTypeTransformer().encode(value).toString();
+  }
+  if (value is TestPointStatus) {
+    return TestPointStatusTypeTransformer().encode(value).toString();
+  }
   if (value is TestResultOutcome) {
     return TestResultOutcomeTypeTransformer().encode(value).toString();
   }
@@ -105,6 +111,9 @@ String parameterToString(dynamic value) {
   }
   if (value is WorkItemSourceTypeModel) {
     return WorkItemSourceTypeModelTypeTransformer().encode(value).toString();
+  }
+  if (value is WorkItemState) {
+    return WorkItemStateTypeTransformer().encode(value).toString();
   }
   if (value is WorkItemStateApiModel) {
     return WorkItemStateApiModelTypeTransformer().encode(value).toString();

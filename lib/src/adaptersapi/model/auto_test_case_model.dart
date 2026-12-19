@@ -10,37 +10,37 @@
 
 part of adapters_api;
 
-class AutoTestCaseApiModel {
-  /// Returns a new [AutoTestCaseApiModel] instance.
-  AutoTestCaseApiModel({
-    required this.id,
+class AutoTestCaseModel {
+  /// Returns a new [AutoTestCaseModel] instance.
+  AutoTestCaseModel({
+    required this.globalId,
   });
 
-  /// Unique identifier of the automated test case
-  String id;
+  /// Global ID of the auto test case
+  int globalId;
 
   @override
-  bool operator ==(Object other) => identical(this, other) || other is AutoTestCaseApiModel &&
-    other.id == id;
+  bool operator ==(Object other) => identical(this, other) || other is AutoTestCaseModel &&
+    other.globalId == globalId;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
-    (id.hashCode);
+    (globalId.hashCode);
 
   @override
-  String toString() => 'AutoTestCaseApiModel[id=$id]';
+  String toString() => 'AutoTestCaseModel[globalId=$globalId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'id'] = this.id;
+      json[r'globalId'] = this.globalId;
     return json;
   }
 
-  /// Returns a new [AutoTestCaseApiModel] instance and imports its values from
+  /// Returns a new [AutoTestCaseModel] instance and imports its values from
   /// [value] if it's a [Map], null otherwise.
   // ignore: prefer_constructors_over_static_methods
-  static AutoTestCaseApiModel? fromJson(dynamic value) {
+  static AutoTestCaseModel? fromJson(dynamic value) {
     if (value is Map) {
       final json = value.cast<String, dynamic>();
 
@@ -49,24 +49,24 @@ class AutoTestCaseApiModel {
       // Note 2: this code is stripped in release mode!
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "AutoTestCaseApiModel[$key]" is missing from JSON.');
-          assert(json[key] != null, 'Required key "AutoTestCaseApiModel[$key]" has a null value in JSON.');
+          assert(json.containsKey(key), 'Required key "AutoTestCaseModel[$key]" is missing from JSON.');
+          assert(json[key] != null, 'Required key "AutoTestCaseModel[$key]" has a null value in JSON.');
         });
         return true;
       }());
 
-      return AutoTestCaseApiModel(
-        id: mapValueOfType<String>(json, r'id')!,
+      return AutoTestCaseModel(
+        globalId: mapValueOfType<int>(json, r'globalId')!,
       );
     }
     return null;
   }
 
-  static List<AutoTestCaseApiModel> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <AutoTestCaseApiModel>[];
+  static List<AutoTestCaseModel> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <AutoTestCaseModel>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
-        final value = AutoTestCaseApiModel.fromJson(row);
+        final value = AutoTestCaseModel.fromJson(row);
         if (value != null) {
           result.add(value);
         }
@@ -75,12 +75,12 @@ class AutoTestCaseApiModel {
     return result.toList(growable: growable);
   }
 
-  static Map<String, AutoTestCaseApiModel> mapFromJson(dynamic json) {
-    final map = <String, AutoTestCaseApiModel>{};
+  static Map<String, AutoTestCaseModel> mapFromJson(dynamic json) {
+    final map = <String, AutoTestCaseModel>{};
     if (json is Map && json.isNotEmpty) {
       json = json.cast<String, dynamic>(); // ignore: parameter_assignments
       for (final entry in json.entries) {
-        final value = AutoTestCaseApiModel.fromJson(entry.value);
+        final value = AutoTestCaseModel.fromJson(entry.value);
         if (value != null) {
           map[entry.key] = value;
         }
@@ -89,14 +89,14 @@ class AutoTestCaseApiModel {
     return map;
   }
 
-  // maps a json object with a list of AutoTestCaseApiModel-objects as value to a dart map
-  static Map<String, List<AutoTestCaseApiModel>> mapListFromJson(dynamic json, {bool growable = false,}) {
-    final map = <String, List<AutoTestCaseApiModel>>{};
+  // maps a json object with a list of AutoTestCaseModel-objects as value to a dart map
+  static Map<String, List<AutoTestCaseModel>> mapListFromJson(dynamic json, {bool growable = false,}) {
+    final map = <String, List<AutoTestCaseModel>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = AutoTestCaseApiModel.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = AutoTestCaseModel.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -104,7 +104,7 @@ class AutoTestCaseApiModel {
 
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
-    'id',
+    'globalId',
   };
 }
 
