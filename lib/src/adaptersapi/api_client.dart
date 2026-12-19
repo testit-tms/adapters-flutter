@@ -202,14 +202,16 @@ class ApiClient {
           return AutoTest.fromJson(value);
         case 'AutoTestApiResult':
           return AutoTestApiResult.fromJson(value);
-        case 'AutoTestCaseApiModel':
-          return AutoTestCaseApiModel.fromJson(value);
+        case 'AutoTestCaseModel':
+          return AutoTestCaseModel.fromJson(value);
         case 'AutoTestCreateApiModel':
           return AutoTestCreateApiModel.fromJson(value);
         case 'AutoTestFilterApiModel':
           return AutoTestFilterApiModel.fromJson(value);
         case 'AutoTestIdModel':
           return AutoTestIdModel.fromJson(value);
+        case 'AutoTestLayerModel':
+          return AutoTestLayerModel.fromJson(value);
         case 'AutoTestModel':
           return AutoTestModel.fromJson(value);
         case 'AutoTestResultReasonShort':
@@ -238,6 +240,8 @@ class ApiClient {
           return AutoTestWorkItemIdentifierApiResult.fromJson(value);
         case 'AvailableTestResultOutcome':
           return AvailableTestResultOutcomeTypeTransformer().decode(value);
+        case 'ConfigurationApiResult':
+          return ConfigurationApiResult.fromJson(value);
         case 'ConfigurationFilterModel':
           return ConfigurationFilterModel.fromJson(value);
         case 'ConfigurationModel':
@@ -298,8 +302,6 @@ class ApiClient {
           return Int32RangeSelectorModel.fromJson(value);
         case 'Int64RangeSelectorModel':
           return Int64RangeSelectorModel.fromJson(value);
-        case 'IterationApiResult':
-          return IterationApiResult.fromJson(value);
         case 'IterationModel':
           return IterationModel.fromJson(value);
         case 'LabelApiModel':
@@ -308,6 +310,8 @@ class ApiClient {
           return LabelApiResult.fromJson(value);
         case 'LabelShortModel':
           return LabelShortModel.fromJson(value);
+        case 'LastTestResultApiResult':
+          return LastTestResultApiResult.fromJson(value);
         case 'LayerApiModel':
           return LayerApiModel.fromJson(value);
         case 'LayerApiResult':
@@ -342,8 +346,6 @@ class ApiClient {
           return ParameterApiResult.fromJson(value);
         case 'ParameterIterationModel':
           return ParameterIterationModel.fromJson(value);
-        case 'ParameterShortApiResult':
-          return ParameterShortApiResult.fromJson(value);
         case 'ParameterShortModel':
           return ParameterShortModel.fromJson(value);
         case 'ParametersFilterApiModel':
@@ -360,6 +362,8 @@ class ApiClient {
           return ProjectTypeModelTypeTransformer().decode(value);
         case 'ProjectsFilterModel':
           return ProjectsFilterModel.fromJson(value);
+        case 'RelatedTestCaseApiModel':
+          return RelatedTestCaseApiModel.fromJson(value);
         case 'SectionModel':
           return SectionModel.fromJson(value);
         case 'SectionPostModel':
@@ -380,6 +384,26 @@ class ApiClient {
           return StepResultApiModel.fromJson(value);
         case 'TagModel':
           return TagModel.fromJson(value);
+        case 'TestPlanAnalyticApiResult':
+          return TestPlanAnalyticApiResult.fromJson(value);
+        case 'TestPlanApiResult':
+          return TestPlanApiResult.fromJson(value);
+        case 'TestPlanGroupByStatus':
+          return TestPlanGroupByStatus.fromJson(value);
+        case 'TestPlanGroupByStatusCode':
+          return TestPlanGroupByStatusCode.fromJson(value);
+        case 'TestPlanGroupByStatusType':
+          return TestPlanGroupByStatusType.fromJson(value);
+        case 'TestPlanStatusModel':
+          return TestPlanStatusModelTypeTransformer().decode(value);
+        case 'TestPointFilterApiModel':
+          return TestPointFilterApiModel.fromJson(value);
+        case 'TestPointShortApiResult':
+          return TestPointShortApiResult.fromJson(value);
+        case 'TestPointStatus':
+          return TestPointStatusTypeTransformer().decode(value);
+        case 'TestResultHistoryReportApiResult':
+          return TestResultHistoryReportApiResult.fromJson(value);
         case 'TestResultLinkApiResult':
           return TestResultLinkApiResult.fromJson(value);
         case 'TestResultOutcome':
@@ -410,6 +434,12 @@ class ApiClient {
           return UpdateEmptyTestRunApiModel.fromJson(value);
         case 'UpdateLinkApiModel':
           return UpdateLinkApiModel.fromJson(value);
+        case 'UpdateStepApiModel':
+          return UpdateStepApiModel.fromJson(value);
+        case 'UpdateTestPlanApiModel':
+          return UpdateTestPlanApiModel.fromJson(value);
+        case 'UpdateWorkItemApiModel':
+          return UpdateWorkItemApiModel.fromJson(value);
         case 'ValidationProblemDetails':
           return ValidationProblemDetails.fromJson(value);
         case 'WorkItemApiResult':
@@ -434,6 +464,8 @@ class ApiClient {
           return WorkItemShortApiResult.fromJson(value);
         case 'WorkItemSourceTypeModel':
           return WorkItemSourceTypeModelTypeTransformer().decode(value);
+        case 'WorkItemState':
+          return WorkItemStateTypeTransformer().decode(value);
         case 'WorkItemStateApiModel':
           return WorkItemStateApiModelTypeTransformer().decode(value);
         case 'WorkItemStates':

@@ -32,11 +32,13 @@ class WorkItemApiResult {
     this.postconditionSteps = const [],
     this.iterations = const [],
     this.autoTests = const [],
+    this.relatedWorkItems = const [],
     this.attachments = const [],
     this.links = const [],
     this.parameters = const [],
     required this.isDeleted,
     this.description,
+    this.namespace,
   });
 
   /// Unique identifier of the work item
@@ -66,6 +68,7 @@ class WorkItemApiResult {
   /// Priority level of the work item
   WorkItemPriorityApiModel priority;
 
+  /// Indicates whether the work item is automated
   bool isAutomated;
 
   /// Set of custom attributes associated with the work item
@@ -95,6 +98,9 @@ class WorkItemApiResult {
   /// Automated tests associated with the work item
   List<AutoTestModel> autoTests;
 
+  /// Set of related test cases linked to the work item.  If the current work item is manual test case, the field contains related auto test cases.  If the current work item is auto test case, the field contains related manual test cases.
+  List<RelatedTestCaseApiModel> relatedWorkItems;
+
   /// Files attached to the work item
   List<AttachmentModel> attachments;
 
@@ -109,6 +115,9 @@ class WorkItemApiResult {
 
   /// Description of the work item
   String? description;
+
+  /// Full namespace of the work item
+  String? namespace;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is WorkItemApiResult &&
@@ -131,11 +140,13 @@ class WorkItemApiResult {
     _deepEquality.equals(other.postconditionSteps, postconditionSteps) &&
     _deepEquality.equals(other.iterations, iterations) &&
     _deepEquality.equals(other.autoTests, autoTests) &&
+    _deepEquality.equals(other.relatedWorkItems, relatedWorkItems) &&
     _deepEquality.equals(other.attachments, attachments) &&
     _deepEquality.equals(other.links, links) &&
     _deepEquality.equals(other.parameters, parameters) &&
     other.isDeleted == isDeleted &&
-    other.description == description;
+    other.description == description &&
+    other.namespace == namespace;
 
   @override
   int get hashCode =>
@@ -159,14 +170,16 @@ class WorkItemApiResult {
     (postconditionSteps.hashCode) +
     (iterations.hashCode) +
     (autoTests.hashCode) +
+    (relatedWorkItems.hashCode) +
     (attachments.hashCode) +
     (links.hashCode) +
     (parameters.hashCode) +
     (isDeleted.hashCode) +
-    (description == null ? 0 : description!.hashCode);
+    (description == null ? 0 : description!.hashCode) +
+    (namespace == null ? 0 : namespace!.hashCode);
 
   @override
-  String toString() => 'WorkItemApiResult[id=$id, globalId=$globalId, projectId=$projectId, sectionId=$sectionId, name=$name, entityTypeName=$entityTypeName, duration=$duration, state=$state, priority=$priority, isAutomated=$isAutomated, attributes=$attributes, tags=$tags, sectionPreconditionSteps=$sectionPreconditionSteps, sectionPostconditionSteps=$sectionPostconditionSteps, preconditionSteps=$preconditionSteps, steps=$steps, postconditionSteps=$postconditionSteps, iterations=$iterations, autoTests=$autoTests, attachments=$attachments, links=$links, parameters=$parameters, isDeleted=$isDeleted, description=$description]';
+  String toString() => 'WorkItemApiResult[id=$id, globalId=$globalId, projectId=$projectId, sectionId=$sectionId, name=$name, entityTypeName=$entityTypeName, duration=$duration, state=$state, priority=$priority, isAutomated=$isAutomated, attributes=$attributes, tags=$tags, sectionPreconditionSteps=$sectionPreconditionSteps, sectionPostconditionSteps=$sectionPostconditionSteps, preconditionSteps=$preconditionSteps, steps=$steps, postconditionSteps=$postconditionSteps, iterations=$iterations, autoTests=$autoTests, relatedWorkItems=$relatedWorkItems, attachments=$attachments, links=$links, parameters=$parameters, isDeleted=$isDeleted, description=$description, namespace=$namespace]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -189,6 +202,7 @@ class WorkItemApiResult {
       json[r'postconditionSteps'] = this.postconditionSteps;
       json[r'iterations'] = this.iterations;
       json[r'autoTests'] = this.autoTests;
+      json[r'relatedWorkItems'] = this.relatedWorkItems;
       json[r'attachments'] = this.attachments;
       json[r'links'] = this.links;
       json[r'parameters'] = this.parameters;
@@ -197,6 +211,11 @@ class WorkItemApiResult {
       json[r'description'] = this.description;
     } else {
       json[r'description'] = null;
+    }
+    if (this.namespace != null) {
+      json[r'namespace'] = this.namespace;
+    } else {
+      json[r'namespace'] = null;
     }
     return json;
   }
@@ -239,11 +258,13 @@ class WorkItemApiResult {
         postconditionSteps: StepModel.listFromJson(json[r'postconditionSteps']),
         iterations: IterationModel.listFromJson(json[r'iterations']),
         autoTests: AutoTestModel.listFromJson(json[r'autoTests']),
+        relatedWorkItems: RelatedTestCaseApiModel.listFromJson(json[r'relatedWorkItems']),
         attachments: AttachmentModel.listFromJson(json[r'attachments']),
         links: LinkModel.listFromJson(json[r'links']),
         parameters: WorkItemParameterKeyApiResult.listFromJson(json[r'parameters']),
         isDeleted: mapValueOfType<bool>(json, r'isDeleted')!,
         description: mapValueOfType<String>(json, r'description'),
+        namespace: mapValueOfType<String>(json, r'namespace'),
       );
     }
     return null;
@@ -310,6 +331,7 @@ class WorkItemApiResult {
     'postconditionSteps',
     'iterations',
     'autoTests',
+    'relatedWorkItems',
     'attachments',
     'links',
     'parameters',

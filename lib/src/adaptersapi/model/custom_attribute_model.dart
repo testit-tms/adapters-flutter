@@ -36,7 +36,7 @@ class CustomAttributeModel {
   /// Collection of the attribute options.
   List<CustomAttributeOptionModel> options;
 
-  /// Collection of the attribute targets.   Defines where the attribute can be used (e.g., TestCases, AutoTestCases, TestPlans).
+  /// Collection of the attribute targets.      Defines where the attribute can be used (e.g., TestCases, AutoTestCases, TestPlans).
   List<String> targets;
 
   /// Indicates if the attribute is read-only.

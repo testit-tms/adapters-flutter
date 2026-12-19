@@ -26,7 +26,6 @@ class WorkItemShortApiResult {
     required this.priority,
     required this.sourceType,
     required this.isDeleted,
-    this.iterations = const [],
     this.links = const [],
     this.attributes = const {},
     this.tagNames = const [],
@@ -71,9 +70,6 @@ class WorkItemShortApiResult {
   /// Flag determining whether Work Item is deleted
   bool isDeleted;
 
-  /// Set of iterations related to Work Item
-  List<IterationApiResult> iterations;
-
   /// Set of links related to Work Item
   List<LinkShortApiResult> links;
 
@@ -98,7 +94,6 @@ class WorkItemShortApiResult {
     other.priority == priority &&
     other.sourceType == sourceType &&
     other.isDeleted == isDeleted &&
-    _deepEquality.equals(other.iterations, iterations) &&
     _deepEquality.equals(other.links, links) &&
     _deepEquality.equals(other.attributes, attributes) &&
     _deepEquality.equals(other.tagNames, tagNames);
@@ -119,13 +114,12 @@ class WorkItemShortApiResult {
     (priority.hashCode) +
     (sourceType.hashCode) +
     (isDeleted.hashCode) +
-    (iterations.hashCode) +
     (links.hashCode) +
     (attributes == null ? 0 : attributes!.hashCode) +
     (tagNames == null ? 0 : tagNames!.hashCode);
 
   @override
-  String toString() => 'WorkItemShortApiResult[id=$id, name=$name, entityTypeName=$entityTypeName, projectId=$projectId, sectionId=$sectionId, sectionName=$sectionName, isAutomated=$isAutomated, globalId=$globalId, duration=$duration, state=$state, priority=$priority, sourceType=$sourceType, isDeleted=$isDeleted, iterations=$iterations, links=$links, attributes=$attributes, tagNames=$tagNames]';
+  String toString() => 'WorkItemShortApiResult[id=$id, name=$name, entityTypeName=$entityTypeName, projectId=$projectId, sectionId=$sectionId, sectionName=$sectionName, isAutomated=$isAutomated, globalId=$globalId, duration=$duration, state=$state, priority=$priority, sourceType=$sourceType, isDeleted=$isDeleted, links=$links, attributes=$attributes, tagNames=$tagNames]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -142,7 +136,6 @@ class WorkItemShortApiResult {
       json[r'priority'] = this.priority;
       json[r'sourceType'] = this.sourceType;
       json[r'isDeleted'] = this.isDeleted;
-      json[r'iterations'] = this.iterations;
       json[r'links'] = this.links;
     if (this.attributes != null) {
       json[r'attributes'] = this.attributes;
@@ -189,7 +182,6 @@ class WorkItemShortApiResult {
         priority: WorkItemPriorityModel.fromJson(json[r'priority'])!,
         sourceType: WorkItemSourceTypeModel.fromJson(json[r'sourceType'])!,
         isDeleted: mapValueOfType<bool>(json, r'isDeleted')!,
-        iterations: IterationApiResult.listFromJson(json[r'iterations']),
         links: LinkShortApiResult.listFromJson(json[r'links']),
         attributes: mapCastOfType<String, Object>(json, r'attributes') ?? const {},
         tagNames: json[r'tagNames'] is Iterable
@@ -255,7 +247,6 @@ class WorkItemShortApiResult {
     'priority',
     'sourceType',
     'isDeleted',
-    'iterations',
     'links',
   };
 }

@@ -15,6 +15,7 @@ class ParameterShortModel {
   ParameterShortModel({
     required this.id,
     required this.parameterKeyId,
+    required this.isDeleted,
     required this.value,
     required this.name,
     this.projectIds = const [],
@@ -24,6 +25,9 @@ class ParameterShortModel {
   String id;
 
   String parameterKeyId;
+
+  /// Indicates that the parameter option is deleted
+  bool isDeleted;
 
   /// Value of the parameter
   String value;
@@ -39,6 +43,7 @@ class ParameterShortModel {
   bool operator ==(Object other) => identical(this, other) || other is ParameterShortModel &&
     other.id == id &&
     other.parameterKeyId == parameterKeyId &&
+    other.isDeleted == isDeleted &&
     other.value == value &&
     other.name == name &&
     _deepEquality.equals(other.projectIds, projectIds) &&
@@ -49,18 +54,20 @@ class ParameterShortModel {
     // ignore: unnecessary_parenthesis
     (id.hashCode) +
     (parameterKeyId.hashCode) +
+    (isDeleted.hashCode) +
     (value.hashCode) +
     (name.hashCode) +
     (projectIds.hashCode) +
     (sharedStepId == null ? 0 : sharedStepId!.hashCode);
 
   @override
-  String toString() => 'ParameterShortModel[id=$id, parameterKeyId=$parameterKeyId, value=$value, name=$name, projectIds=$projectIds, sharedStepId=$sharedStepId]';
+  String toString() => 'ParameterShortModel[id=$id, parameterKeyId=$parameterKeyId, isDeleted=$isDeleted, value=$value, name=$name, projectIds=$projectIds, sharedStepId=$sharedStepId]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'id'] = this.id;
       json[r'parameterKeyId'] = this.parameterKeyId;
+      json[r'isDeleted'] = this.isDeleted;
       json[r'value'] = this.value;
       json[r'name'] = this.name;
       json[r'projectIds'] = this.projectIds;
@@ -93,6 +100,7 @@ class ParameterShortModel {
       return ParameterShortModel(
         id: mapValueOfType<String>(json, r'id')!,
         parameterKeyId: mapValueOfType<String>(json, r'parameterKeyId')!,
+        isDeleted: mapValueOfType<bool>(json, r'isDeleted')!,
         value: mapValueOfType<String>(json, r'value')!,
         name: mapValueOfType<String>(json, r'name')!,
         projectIds: json[r'projectIds'] is Iterable
@@ -148,6 +156,7 @@ class ParameterShortModel {
   static const requiredKeys = <String>{
     'id',
     'parameterKeyId',
+    'isDeleted',
     'value',
     'name',
     'projectIds',

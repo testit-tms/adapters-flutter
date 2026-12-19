@@ -13,7 +13,7 @@ part of adapters_api;
 class Operation {
   /// Returns a new [Operation] instance.
   Operation({
-    this.value,
+    required this.value,
     this.path,
     this.op,
     this.from,
@@ -140,6 +140,7 @@ class Operation {
 
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
+    'value',
   };
 }
 

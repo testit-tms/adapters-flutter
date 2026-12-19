@@ -17,7 +17,7 @@ class LayerApiModel {
     required this.source_,
   });
 
-  /// Name of the test pyramid layer.              Available layers:              * Unit * Component * API * UI * E2E * Contract
+  /// Name of the test pyramid layer.                Available layers:                * Unit  * Component  * API  * UI  * E2E  * Contract
   String name;
 
   /// Source of the test pyramid layer.

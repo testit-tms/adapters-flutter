@@ -10,46 +10,37 @@
 
 part of adapters_api;
 
-class IterationApiResult {
-  /// Returns a new [IterationApiResult] instance.
-  IterationApiResult({
+class RelatedTestCaseApiModel {
+  /// Returns a new [RelatedTestCaseApiModel] instance.
+  RelatedTestCaseApiModel({
     required this.id,
-    this.parameters = const [],
   });
 
+  /// Unique identifier of the related test case
   String id;
 
-  List<ParameterShortApiResult>? parameters;
-
   @override
-  bool operator ==(Object other) => identical(this, other) || other is IterationApiResult &&
-    other.id == id &&
-    _deepEquality.equals(other.parameters, parameters);
+  bool operator ==(Object other) => identical(this, other) || other is RelatedTestCaseApiModel &&
+    other.id == id;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
-    (id.hashCode) +
-    (parameters == null ? 0 : parameters!.hashCode);
+    (id.hashCode);
 
   @override
-  String toString() => 'IterationApiResult[id=$id, parameters=$parameters]';
+  String toString() => 'RelatedTestCaseApiModel[id=$id]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'id'] = this.id;
-    if (this.parameters != null) {
-      json[r'parameters'] = this.parameters;
-    } else {
-      json[r'parameters'] = null;
-    }
     return json;
   }
 
-  /// Returns a new [IterationApiResult] instance and imports its values from
+  /// Returns a new [RelatedTestCaseApiModel] instance and imports its values from
   /// [value] if it's a [Map], null otherwise.
   // ignore: prefer_constructors_over_static_methods
-  static IterationApiResult? fromJson(dynamic value) {
+  static RelatedTestCaseApiModel? fromJson(dynamic value) {
     if (value is Map) {
       final json = value.cast<String, dynamic>();
 
@@ -58,25 +49,24 @@ class IterationApiResult {
       // Note 2: this code is stripped in release mode!
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key), 'Required key "IterationApiResult[$key]" is missing from JSON.');
-          assert(json[key] != null, 'Required key "IterationApiResult[$key]" has a null value in JSON.');
+          assert(json.containsKey(key), 'Required key "RelatedTestCaseApiModel[$key]" is missing from JSON.');
+          assert(json[key] != null, 'Required key "RelatedTestCaseApiModel[$key]" has a null value in JSON.');
         });
         return true;
       }());
 
-      return IterationApiResult(
+      return RelatedTestCaseApiModel(
         id: mapValueOfType<String>(json, r'id')!,
-        parameters: ParameterShortApiResult.listFromJson(json[r'parameters']),
       );
     }
     return null;
   }
 
-  static List<IterationApiResult> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <IterationApiResult>[];
+  static List<RelatedTestCaseApiModel> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <RelatedTestCaseApiModel>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
-        final value = IterationApiResult.fromJson(row);
+        final value = RelatedTestCaseApiModel.fromJson(row);
         if (value != null) {
           result.add(value);
         }
@@ -85,12 +75,12 @@ class IterationApiResult {
     return result.toList(growable: growable);
   }
 
-  static Map<String, IterationApiResult> mapFromJson(dynamic json) {
-    final map = <String, IterationApiResult>{};
+  static Map<String, RelatedTestCaseApiModel> mapFromJson(dynamic json) {
+    final map = <String, RelatedTestCaseApiModel>{};
     if (json is Map && json.isNotEmpty) {
       json = json.cast<String, dynamic>(); // ignore: parameter_assignments
       for (final entry in json.entries) {
-        final value = IterationApiResult.fromJson(entry.value);
+        final value = RelatedTestCaseApiModel.fromJson(entry.value);
         if (value != null) {
           map[entry.key] = value;
         }
@@ -99,14 +89,14 @@ class IterationApiResult {
     return map;
   }
 
-  // maps a json object with a list of IterationApiResult-objects as value to a dart map
-  static Map<String, List<IterationApiResult>> mapListFromJson(dynamic json, {bool growable = false,}) {
-    final map = <String, List<IterationApiResult>>{};
+  // maps a json object with a list of RelatedTestCaseApiModel-objects as value to a dart map
+  static Map<String, List<RelatedTestCaseApiModel>> mapListFromJson(dynamic json, {bool growable = false,}) {
+    final map = <String, List<RelatedTestCaseApiModel>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = IterationApiResult.listFromJson(entry.value, growable: growable,);
+        map[entry.key] = RelatedTestCaseApiModel.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;

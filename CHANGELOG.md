@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.  
 The format is based on Keep a Changelog and this project adheres to Semantic Versioning.
 
+## [5.1.5] - 2026-12-20
+
+### Changed
+
+* regenerated adapters API client for last cloud swagger.
+
 ## [5.1.4] - 2026-12-10
 
 ### Fixed
