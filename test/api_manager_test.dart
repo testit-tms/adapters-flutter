@@ -5,6 +5,7 @@ import 'package:testit_adapter_flutter/src/manager/api_manager_.dart';
 import 'package:testit_adapter_flutter/src/model/config_model.dart';
 import 'package:testit_adapter_flutter/src/model/test_result_model.dart';
 import 'package:testit_adapter_flutter/src/service/api/api_client_factory.dart';
+import 'package:testit_adapter_flutter/src/service/api/retrying_client.dart';
 import 'package:testit_adapter_flutter/src/adaptersapi/api.dart' as api;
 
 /// Guaranteed to fail fast in CI (connection refused), unlike public domains
@@ -16,8 +17,14 @@ void main() {
     late ApiManager apiManager;
 
     setUp(() {
+      debugRetryMaxAttempts = 1;
       clearApiCache();
       apiManager = ApiManager();
+    });
+
+    tearDown(() {
+      debugRetryMaxAttempts = null;
+      clearApiCache();
     });
 
     group('isTestNeedsToBeRunAsync Tests -', () {
