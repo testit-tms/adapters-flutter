@@ -3,6 +3,7 @@
 import 'package:testit_adapter_flutter/src/model/config_model.dart';
 import 'package:meta/meta.dart';
 import 'package:testit_adapter_flutter/src/adaptersapi/api.dart';
+import 'package:testit_adapter_flutter/src/service/api/retrying_client.dart';
 
 final Map<Type, dynamic> _apiCache = {};
 
@@ -20,6 +21,7 @@ T createApiClient<T>(final ConfigModel config) {
     basePath: config.url!,
     authentication: auth,
   );
+  defaultApiClient.client = RetryingClient(defaultApiClient.client);
 
   dynamic apiClient;
   

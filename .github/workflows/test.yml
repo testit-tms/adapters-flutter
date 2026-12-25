@@ -24,6 +24,7 @@ env:
   TMS_TOKEN: ${{ secrets.TESTIT_PRIVATE_TOKEN }}
   TMS_URL: ${{ secrets.TESTIT_URL }}
   TMS_OVERWRITE_EXPECTED: false
+  GITHUB_TOKEN: ${{ github.token }}
 
 
 concurrency:
@@ -138,7 +139,9 @@ jobs:
 
       - name: Test (create)
         run: |
-          export SYNC_STORAGE_VERSION=$(grep -o "versionFloor = '[^']*'" lib/src/service/sync_storage/sync_storage_runner.dart | cut -d"'" -f2)
+          FLOOR=$(grep -o "versionFloor = '[^']*'" lib/src/service/sync_storage/sync_storage_runner.dart | cut -d"'" -f2)
+          export SYNC_STORAGE_VERSION=$(bash .github/scripts/resolve-sync-storage-version.sh "$FLOOR" | tr -d '\r' | tail -n1)
+          echo "Sync Storage floor=$FLOOR resolved=$SYNC_STORAGE_VERSION"
 
           mkdir -p .caches
           wget -O .caches/syncstorage-linux-amd64 \
