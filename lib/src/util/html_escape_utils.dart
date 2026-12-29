@@ -4,9 +4,10 @@ import 'dart:io';
 class HtmlEscapeUtils {
   static const String _noEscapeHtmlEnvVar = 'NO_ESCAPE_HTML';
 
-  static final RegExp _htmlTagPattern = RegExp(r'<\S.*?(?:>|\/>)');
-  static final RegExp _lessThanPattern = RegExp(r'<');
-  static final RegExp _greaterThanPattern = RegExp(r'>');
+  static final RegExp _htmlTagPattern = RegExp(
+    r'''</?(?!(?:module|lambda|listcomp|genexpr|setcomp|dictcomp|stdin|string)\b)[a-zA-Z][a-zA-Z0-9:_-]*(?:\s+[a-zA-Z_:][-a-zA-Z0-9_:.]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*\s*/?>''',
+    caseSensitive: false,
+  );
 
   /// Escapes HTML tags to prevent XSS attacks.
   /// Only performs escaping if HTML tags are detected.
@@ -15,14 +16,10 @@ class HtmlEscapeUtils {
       return null;
     }
 
-    if (!_htmlTagPattern.hasMatch(text)) {
-      return text;
-    }
-
-    var result = text.replaceAll(_lessThanPattern, r'&lt;');
-    result = result.replaceAll(_greaterThanPattern, r'&gt;');
-
-    return result;
+    return text.replaceAllMapped(
+      _htmlTagPattern,
+      (match) => match[0]!.replaceAll('<', '&lt;').replaceAll('>', '&gt;'),
+    );
   }
 
   /// Escapes HTML tags in all string properties of [obj].
