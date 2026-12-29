@@ -96,6 +96,12 @@ void main() {
       expect(HtmlEscapeUtils.escapeHtmlTags(input), equals(input));
     });
 
+    test('should preserve surrounding text and Python traceback tokens', () {
+      const input = 'in <module>: value < 10 and <b>bold</b> and value > 1';
+      const expected = 'in <module>: value < 10 and &lt;b&gt;bold&lt;/b&gt; and value > 1';
+      expect(HtmlEscapeUtils.escapeHtmlTags(input), equals(expected));
+    });
+
     test('should escape HTML in string list', () {
       final list = ['<script>test</script>', 'normal text', '<div>content</div>'];
       HtmlEscapeUtils.escapeHtmlInStringList(list);
