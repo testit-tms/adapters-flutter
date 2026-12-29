@@ -4,7 +4,9 @@ import 'dart:io';
 class HtmlEscapeUtils {
   static const String _noEscapeHtmlEnvVar = 'NO_ESCAPE_HTML';
 
-  static final RegExp _htmlTagPattern = RegExp(r'<\S.*?(?:>|\/>)');
+  static final RegExp _htmlTagPattern = RegExp(
+    r'''<[a-zA-Z!/][^<>"']*(?:"[^"]*"[^<>"']*|'[^']*'[^<>"']*)*>''',
+  );
   static final RegExp _lessThanPattern = RegExp(r'<');
   static final RegExp _greaterThanPattern = RegExp(r'>');
 

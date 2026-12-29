@@ -85,6 +85,17 @@ void main() {
       expect(HtmlEscapeUtils.escapeHtmlTags(input), equals(expected));
     });
 
+    test('should escape tags with quoted attributes containing angle brackets', () {
+      const input = '<a title="first > value" data-label=\'second > value\'>link</a>';
+      const expected = '&lt;a title="first &gt; value" data-label=\'second &gt; value\'&gt;link&lt;/a&gt;';
+      expect(HtmlEscapeUtils.escapeHtmlTags(input), equals(expected));
+    });
+
+    test('should leave numeric comparisons unchanged', () {
+      const input = 'Expected <5> values';
+      expect(HtmlEscapeUtils.escapeHtmlTags(input), equals(input));
+    });
+
     test('should escape HTML in string list', () {
       final list = ['<script>test</script>', 'normal text', '<div>content</div>'];
       HtmlEscapeUtils.escapeHtmlInStringList(list);
