@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.  
 The format is based on Keep a Changelog and this project adheres to Semantic Versioning.
 
+## [5.1.5-TMS-6.0] - 2026-12-30
+
+### Fixed
+
+* escape only matched HTML tags, including tags with quoted attributes.
+
 ## [5.1.4-TMS-6.0] - 2026-11-30
 
 ### Changed
